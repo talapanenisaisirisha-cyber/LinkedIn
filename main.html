@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>LinkedIn-style Landing (Demo) — Single File Flow</title>
+
+<style>
+  :root{
+    --linkedin-blue:#0A66C2;
+    --muted:#6b7280;
+    --chip-border:#cfcfcf;
+    --bg-grey:#f3f2ef;
+    --section-grey:#f5f2ef;
+    --card-radius:10px;
+    --max-width:1200px;
+  }
+  *{box-sizing:border-box}
+  body{font-family: "Segoe UI", Roboto, Arial, sans-serif; margin:0; color:#111; background:#fff;}
+  a{color:var(--linkedin-blue); text-decoration:none}
+  /* NAV */
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:18px 32px;max-width:var(--max-width);margin:0 auto}
+  .brand{font-weight:700;color:var(--linkedin-blue);font-size:22px}
+  .brand span{background:var(--linkedin-blue);color:#fff;padding:2px 6px;border-radius:3px;margin-left:4px}
+  .nav .actions{display:flex;gap:14px;align-items:center}
+  .nav .actions a{font-weight:600;padding:8px 14px;border-radius:22px;cursor:pointer}
+  .nav .actions .join{color:var(--linkedin-blue)}
+  .nav .actions .signin{border:1px solid var(--linkedin-blue); color:var(--linkedin-blue)}
+  /* HERO / form + illustration */
+  .hero{display:flex;gap:30px;align-items:flex-start;padding:28px 24px;max-width:var(--max-width);margin:0 auto}
+  .left{flex:1;padding-right:8px}
+  .right{flex:1;display:flex;justify-content:center;align-items:center}
+  .hero h1{font-size:48px;font-weight:300;line-height:1.02;margin:12px 0 24px;color:#111}
+  /* form */
+  .card{background:#fff;padding:8px 0;border-radius:6px}
+  .form{width:80%;min-width:280px}
+  .form label{display:block;font-size:13px;color:var(--muted);margin-top:12px}
+  .form input[type="text"], .form input[type="password"], .form input[type="tel"]{
+    width:100%;padding:12px;border:1px solid #ccc;border-radius:6px;margin-top:6px;font-size:15px;
+  }
+  .password-row{position:relative}
+  .show-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--linkedin-blue);cursor:pointer;font-weight:600}
+  .forgot{display:inline-block;margin:10px 0;color:var(--linkedin-blue);font-size:14px}
+  .signin-btn{
+    width:80%;padding:14px;border-radius:28px;background:var(--linkedin-blue);color:#fff;border:0;font-weight:700;font-size:16px;margin-top:8px;cursor:pointer;
+  }
+  .legal{width:80%;font-size:12px;color:#666;margin-top:12px}
+  .social{width:80%;margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  .google-btn{display:flex;align-items:center;gap:10px;padding:11px;border-radius:24px;border:1px solid #a9a9a9;background:#fff;cursor:pointer}
+  .join-line{margin-top:12px;font-size:14px}
+  /* illustration */
+  .illustration{max-width:520px;width:100%}
+  .illustration img{width:100%;height:auto;display:block}
+  /* main sections */
+  .section{max-width:var(--max-width);margin:28px auto;padding:28px 24px}
+  .section.grey{background:var(--section-grey);border-radius:10px}
+  .section .container-row{display:flex;gap:30px;align-items:flex-start}
+  .title{font-size:28px;font-weight:600;margin-bottom:18px}
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:12px}
+  .chip{padding:10px 16px;border-radius:28px;border:1px solid var(--chip-border);background:#fff;font-weight:600}
+  .chip.primary{border-color:var(--linkedin-blue);color:var(--linkedin-blue);background:#fff}
+  /* job chips (white section) */
+  .jobs{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+  .job-chip{padding:10px 18px;border-radius:28px;border:1px solid #cfcfcf;background:white}
+  /* games */
+  .games-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .game{padding:10px 14px;border-radius:28px;border:1px solid #cfcfcf;background:#fff}
+  /* two-column feature (open to work / images) */
+  .two-col{display:flex;gap:30px;align-items:center;flex-wrap:wrap}
+  .circle-img{width:220px;height:220px;border-radius:50%;overflow:hidden;display:inline-block;flex-shrink:0}
+  .circle-img img{width:100%;height:100%;object-fit:cover;display:block}
+  /* side-by-side images */
+  .side-images{display:flex;gap:28px;align-items:center;margin-top:12px}
+  .side-card{text-align:center;flex:1}
+  .side-card .small-title{font-size:18px;font-weight:700;margin-top:10px}
+  .side-card p{color:var(--muted);margin-top:8px}
+  /* dropdown */
+  .select{margin-top:8px;padding:10px;border-radius:8px;border:1px solid #cfcfcf;width:90%}
+  /* join CTA */
+  .cta{display:flex;align-items:center;gap:24px;margin-top:20px}
+  .get-started{background:var(--linkedin-blue);color:#fff;padding:12px 20px;border-radius:28px;border:0;font-weight:700;cursor:pointer}
+  .ctab img{width:100%;height:auto;border-radius:10px;display:block}
+  /* floating scroll button */
+  .scroll-btn{position:fixed;right:18px;top:50%;transform:translateY(-50%);background:rgba(10,102,194,0.95);color:#fff;padding:10px;border-radius:50%;border:0;width:46px;height:46px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(11,15,23,0.2)}
+  .scroll-btn:active{transform:translateY(-50%) scale(.98)}
+  /* footer spacing */
+  .spacer{height:28px}
+  /* responsive */
+  @media (max-width:980px){
+    .hero{flex-direction:column;padding:20px}
+    .left{order:1;width:100%}
+    .right{order:2;width:100%;padding-top:12px}
+    .form{width:100%}
+    .signin-btn{width:100%}
+    .illustration{max-width:420px}
+    .two-col{flex-direction:column}
+    .circle-img{width:180px;height:180px}
+  }
+  @media (max-width:520px){
+    .nav{padding:12px}
+    .hero h1{font-size:34px}
+    .nav .actions a{padding:6px 10px}
+  }
+
+  /* ---------- NEW: sections for signup flow ---------- */
+  .page-section { display:none; padding:48px 20px; max-width:680px; margin:84px auto 40px; background:#fff; border-radius:10px; box-shadow:0 6px 20px rgba(0,0,0,0.06); }
+  .page-section.active { display:block; }
+  .page-section h2 { margin:0 0 12px; font-size:26px; color:#111; }
+  .form-row { margin-top:14px; }
+  .form-row label{ display:block; font-size:14px; color:var(--muted); margin-bottom:6px; }
+  .form-row input{ width:100%; padding:12px; border-radius:8px; border:1px solid #ddd; font-size:15px; }
+  .error { color:#b91c1c; font-size:13px; margin-top:8px; display:none; }
+  .muted { color:var(--muted); font-size:13px; margin-top:8px; }
+  .btn-primary { background:var(--linkedin-blue); color:#fff; padding:12px 18px; border-radius:28px; border:0; font-weight:700; cursor:pointer; margin-top:16px; }
+  .btn-ghost { background:#fff; border:1px solid #ccc; padding:10px 14px; border-radius:22px; cursor:pointer; }
+  .center { text-align:center; }
+  .small { font-size:13px; color:var(--muted); margin-top:10px; }
+  .nav-logo {
+  height: 150px;   /* Same height as LinkedIn text */
+  width: auto;
+}
+
+</style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <header class="nav" role="banner">
+  <div class="brand">
+      <img src="img7.png.png" alt="Logo" class="nav-logo">
+  </div>
+  <div class="actions">
+    <a class="join" id="topJoin">Join now</a>
+    <a class="signin" id="topSign">Sign in</a>
+  </div>
+</header>
+
+
+  <!-- HOME / ORIGINAL LANDING - wrap in a section so we can hide when showing pages -->
+  <main id="homeSection">
+  <!-- HERO: left form + right image -->
+  <section class="hero" aria-label="Sign in section">
+    <div class="left">
+      <h1>Millions of jobs and<br/>people hiring</h1>
+
+      <div class="card">
+        <form id="loginForm" class="form" onsubmit="return false;">
+          <label for="email">Email or phone</label>
+          <input id="email" type="text" placeholder="name@example.com or +91 9xxxxxxxx" autocomplete="username">
+
+          <label for="password">Password</label>
+          <div class="password-row">
+            <input id="password" type="password" placeholder="Enter password" autocomplete="current-password">
+            <button type="button" class="show-btn" id="togglePassword">Show</button>
+          </div>
+
+          <a class="forgot" href="#">Forgot password?</a>
+
+          <div style="margin-top:8px;">
+            <button class="signin-btn" id="signinBtn">Sign in</button>
+          </div>
+
+          <p class="legal">By clicking Continue to join or sign in, you agree to LinkedIn’s <a href="#">User Agreement</a>, <a href="#">Privacy Policy</a>, and <a href="#">Cookie Policy</a>.</p>
+
+          <div class="social">
+            <button class="google-btn" id="googleSign">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden style="flex:0 0 18px">
+                <path fill="#EA4335" d="M24 9.5c3.9 0 7.1 1.5 9.3 3.6l7-7C36.7 2 30.8 0 24 0 14.9 0 6.9 4.9 3 12l7.9 6.1C12.9 13.1 17.8 9.5 24 9.5z"></path>
+              </svg>
+              Continue with Google
+            </button>
+            <div class="join-line">New to LinkedIn? <a id="inlineJoin" style="cursor:pointer">Join now</a></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="illustration">
+        <!-- your image file -->
+        <img src="img1.png" alt="Illustration">
+      </div>
+    </div>
+  </section>
+
+  <!-- Explore topics (grey background) -->
+  <section class="section grey" id="topics">
+    <div class="container-row">
+      <div style="flex:1;min-width:260px">
+        <h2 class="title">Explore topics you are interested in</h2>
+      </div>
+      <div style="flex:1.4">
+        <div class="chips">
+          <div class="chip primary">See All Topics</div>
+          <div class="chip">Workplace</div>
+          <div class="chip">Job Search</div>
+          <div class="chip">Careers</div>
+          <div class="chip">Interviewing</div>
+          <div class="chip">Salary and Compensation</div>
+          <div class="chip">Internships</div>
+          <div class="chip">Employee Benefits</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Find the right job -->
+  <section class="section" id="jobs">
+    <div class="container-row">
+      <div style="flex:1;min-width:260px">
+        <h2 class="title">Find the right job or internship for you</h2>
+      </div>
+      <div style="flex:1.4">
+        <div class="jobs">
+          <div class="job-chip">Engineering</div>
+          <div class="job-chip">Business Development</div>
+          <div class="job-chip">Finance</div>
+          <div class="job-chip">Administrative Assistant</div>
+          <div class="job-chip">Retail Associate</div>
+          <div class="job-chip">Customer Service</div>
+          <div class="job-chip">Operations</div>
+          <div class="job-chip">Information Technology</div>
+          <div class="job-chip">Marketing</div>
+          <div class="job-chip">Human Resources</div>
+        </div>
+        <div style="margin-top:12px"><button class="chip">Show more ▾</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Keep your mind sharp with games -->
+  <section class="section" id="games">
+    <div class="container-row">
+      <div style="flex:1;min-width:260px">
+        <h2 class="title">Keep your mind sharp with games</h2>
+        <p style="color:var(--muted);margin-top:10px">Take a break and reconnect with your network through quick daily games</p>
+      </div>
+      <div style="flex:1.4">
+        <div class="games-row">
+          <div class="game">Zip</div>
+          <div class="game">Mini Sudoku</div>
+          <div class="game">Queens</div>
+          <div class="game">Tango</div>
+          <div class="game">Pinpoint</div>
+          <div class="game">Crossclimb</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Open to work -->
+  <section class="section" id="opentowork">
+    <div class="two-col">
+      <div style="flex:1;min-width:280px">
+        <h2 class="title">Let the right people know you’re open to work</h2>
+        <p style="color:var(--muted);margin-top:8px">With the Open To Work feature, you can privately tell recruiters or publicly share with the LinkedIn community that you are looking for new job opportunities.</p>
+      </div>
+      <div style="flex:0 0 260px;text-align:center">
+        <div class="circle-img">
+          <img src="img2.png" alt="Open to work image">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- two images side-by-side with subtitles + dropdown -->
+  <section class="section" id="twoimages">
+    <div class="two-col">
+      <div class="side-card">
+        <div class="circle-img" style="width:160px;height:160px">
+          <img src="img3.png" alt="Connect">
+        </div>
+        <div class="small-title">Connect with people who can help</div>
+        <p style="color:var(--muted)">Find people you know and grow your network.</p>
+        <div style="margin-top:10px"><button class="chip">Find people you know</button></div>
+      </div>
+
+      <div class="side-card">
+        <div class="circle-img" style="width:160px;height:160px">
+          <img src="img4.png" alt="Learn">
+        </div>
+        <div class="small-title">Learn the skills you need to succeed</div>
+        <p style="color:var(--muted)">Choose a topic to learn about</p>
+
+        <select class="select" id="skillSelect" aria-label="Choose a topic to learn about">
+          <option value="">Choose a topic to learn about</option>
+          <option>Data Science</option>
+          <option>AI/ML</option>
+          <option>Web design</option>
+          <option>Database management</option>
+          <option>Human resource</option>
+          <option>Cyber security</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Join CTA -->
+  <section class="section" id="join">
+    <div class="two-col" style="align-items:center">
+      <div style="flex:1">
+        <h2 class="title">Join your colleagues, classmates, and friends on LinkedIn</h2>
+        <p style="color:var(--muted);margin-top:8px">Grow your professional network and stay up to date.</p>
+        <div class="cta">
+          <button class="get-started" id="getStarted">Get started</button>
+          <div class="ctab">
+            <img src="img5.png" alt="phone screenshot">
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  </main>
+
+  <!-- ---------- NEW PAGES (hidden by default) ---------- -->
+
+  <!-- SIGNUP PAGE -->
+  <section id="signupPage" class="page-section" aria-labelledby="signupTitle">
+    <h2 id="signupTitle">Create your account</h2>
+
+    <div class="form-row">
+      <label for="signupEmail">Email or phone number</label>
+      <input id="signupEmail" type="text" placeholder="name@example.com or +91xxxxxxxx">
+    </div>
+
+    <div class="form-row">
+      <label for="signupPassword">Password</label>
+      <input id="signupPassword" type="password" placeholder="At least 6 characters">
+      <div id="signupPwError" class="error">Password must be at least 6 characters, include one uppercase, one number and one special character.</div>
+    </div>
+
+    <div class="form-row center">
+      <button id="agreeJoinBtn" class="btn-primary">Agree &amp; Join</button>
+    </div>
+
+    <div class="form-row center">
+      <button id="googleJoinBtn" class="btn-ghost">Continue with Google</button>
+    </div>
+
+    <p class="small center">Already on LinkedIn? <a id="toSignInFromSignup" style="cursor:pointer">Sign in</a></p>
+  </section>
+
+  <!-- NAME PAGE -->
+  <section id="namePage" class="page-section" aria-labelledby="nameTitle">
+    <h2 id="nameTitle">Add your name</h2>
+
+    <div class="form-row">
+      <label for="firstName">First name</label>
+      <input id="firstName" type="text" placeholder="First name">
+    </div>
+
+    <div class="form-row">
+      <label for="lastName">Last name</label>
+      <input id="lastName" type="text" placeholder="Last name">
+    </div>
+
+    <div class="form-row center">
+      <button id="continueNameBtn" class="btn-primary">Continue</button>
+    </div>
+
+    <p class="small center muted">We will use this information on your profile.</p>
+  </section>
+
+  <!-- OTP PAGE -->
+  <section id="otpPage" class="page-section" aria-labelledby="otpTitle">
+    <h2 id="otpTitle">Verify your phone</h2>
+
+    <div class="form-row">
+      <label for="mobileNumber">Mobile number</label>
+      <input id="mobileNumber" type="tel" placeholder="+91xxxxxxxxxx">
+    </div>
+
+    <div class="form-row center">
+      <button id="sendOtpBtn" class="btn-primary">Send OTP</button>
+    </div>
+
+    <div id="demoOtpNotice" class="muted center" style="display:none;margin-top:12px;"></div>
+
+    <div class="form-row" style="margin-top:12px;">
+      <label for="otpInput">Enter OTP</label>
+      <input id="otpInput" type="text" maxlength="6" placeholder="Enter 6-digit OTP">
+      <div id="otpError" class="error">Incorrect OTP. Try again.</div>
+    </div>
+
+    <div class="form-row center">
+      <button id="verifyOtpBtn" class="btn-primary">Verify</button>
+    </div>
+
+  </section>
+
+  <!-- WELCOME PAGE -->
+  <section id="welcomePage" class="page-section center" aria-labelledby="welcomeTitle">
+    <h2 id="welcomeTitle">Welcome to LinkedIn</h2>
+    <p id="welcomeMsg" style="font-size:18px;margin-top:12px;"></p>
+    <div style="margin-top:18px;">
+      <button id="goHomeBtn" class="btn-primary">Go to Home</button>
+    </div>
+  </section>
+
+  <div class="spacer"></div>
+
+  <!-- floating scroll button (click to scroll down) -->
+  <button class="scroll-btn" id="scrollBtn" title="Scroll down">
+    ▼
+  </button>
+
+<script>
+  // Utility: show one main area (hide others)
+  function isValidPhone(num){
+  return /^[0-9]{10}$/.test(num);
+}
+
+  function showSection(sectionId) {
+    // hide home and all page sections first
+    document.getElementById('homeSection').style.display = (sectionId === 'homeSection' ? 'block' : 'none');
+
+    const pages = ['signupPage','namePage','otpPage','welcomePage'];
+    pages.forEach(id => {
+      document.getElementById(id).classList.remove('active');
+    });
+
+    if (sectionId !== 'homeSection') {
+      document.getElementById(sectionId).classList.add('active');
+      // scroll to top of visible section for better UX
+      window.scrollTo({top: document.getElementById(sectionId).offsetTop - 20, behavior:'smooth'});
+    } else {
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+  }
+
+  // Hook up top nav join/sign in
+  document.getElementById('topJoin').addEventListener('click', (e)=>{
+    e.preventDefault();
+    showSection('signupPage');
+  });
+  // inline join link inside hero
+  document.getElementById('inlineJoin').addEventListener('click', (e)=>{
+    e.preventDefault();
+    showSection('signupPage');
+  });
+
+  // If someone clicks "Get started" CTA, also open signup
+  document.getElementById('getStarted').addEventListener('click', (e)=>{
+    e.preventDefault();
+    showSection('signupPage');
+  });
+
+  // If top Sign in is clicked — show home (or you can show an actual sign-in form)
+  document.getElementById('topSign').addEventListener('click', (e)=>{
+    e.preventDefault();
+    showSection('homeSection');
+  });
+
+
+  // Password validation helper
+  function validPassword(p){
+    // min 6, at least one uppercase, one digit, one special
+    const re = /^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{6,}$/;
+    return re.test(p);
+  }
+
+  // Store temporary signup data in-memory (not persistent)
+  const signupData = { emailOrPhone: '', password: '', firstName:'', lastName:'', mobile:'', otp:'' };
+
+  // Agree & Join click
+  document.getElementById('agreeJoinBtn').addEventListener('click', ()=>{
+    const email = document.getElementById('signupEmail').value.trim();
+    const pw = document.getElementById('signupPassword').value;
+
+    if (!email || !pw) {
+      alert('Please enter email (or phone) and password.');
+      return;
+    }
+
+    if (!validPassword(pw)) {
+      document.getElementById('signupPwError').style.display = 'block';
+      return;
+    } else {
+      document.getElementById('signupPwError').style.display = 'none';
+    }
+
+    // save and continue
+    signupData.emailOrPhone = email;
+    signupData.password = pw;
+
+    showSection('namePage');
+  });
+
+  // Google join (demo)
+  document.getElementById('googleJoinBtn').addEventListener('click', ()=>{
+    alert('Demo: Google sign-in would start here.');
+  });
+
+  // continue from name page
+  document.getElementById('continueNameBtn').addEventListener('click', ()=>{
+    const f = document.getElementById('firstName').value.trim();
+    const l = document.getElementById('lastName').value.trim();
+    if (!f || !l) {
+      alert('Please enter first and last name.');
+      return;
+    }
+    signupData.firstName = f;
+    signupData.lastName = l;
+
+    showSection('otpPage');
+  });
+
+  // send OTP (demo)
+  let currentOtp = null;
+  document.getElementById('sendOtpBtn').addEventListener('click', ()=>{
+    const mobile = document.getElementById('mobileNumber').value.trim();
+    if (!mobile) {
+      alert('Please enter mobile number to receive OTP.');
+      return;
+    }
+    signupData.mobile = mobile;
+    // generate demo OTP
+    currentOtp = Math.floor(100000 + Math.random()*900000).toString();
+    document.getElementById('demoOtpNotice').textContent = 'Demo OTP (for testing only): ' + currentOtp;
+    document.getElementById('demoOtpNotice').style.display = 'block';
+    document.getElementById('otpError').style.display = 'none';
+  });
+
+  // verify OTP
+  document.getElementById('verifyOtpBtn').addEventListener('click', ()=>{
+    const entered = (document.getElementById('otpInput').value || '').trim();
+    if (!entered || entered.length !== 6) {
+      document.getElementById('otpError').textContent = 'Enter a valid 6-digit OTP.';
+      document.getElementById('otpError').style.display = 'block';
+      return;
+    }
+    if (entered !== currentOtp) {
+      document.getElementById('otpError').textContent = 'Incorrect OTP. Try again.';
+      document.getElementById('otpError').style.display = 'block';
+      return;
+    }
+
+    // success -> show welcome
+    document.getElementById('otpError').style.display = 'none';
+    document.getElementById('welcomeMsg').textContent = `Hi ${signupData.firstName}, you're all set — Welcome to LinkedIn!`;
+    showSection('welcomePage');
+  });
+
+  // Go to home from welcome
+  document.getElementById('goHomeBtn').addEventListener('click', ()=>{
+    // optionally reset forms
+    document.getElementById('signupEmail').value = '';
+    document.getElementById('signupPassword').value = '';
+    document.getElementById('firstName').value = '';
+    document.getElementById('lastName').value = '';
+    document.getElementById('mobileNumber').value = '';
+    document.getElementById('otpInput').value = '';
+    currentOtp = null;
+    signupData.emailOrPhone = '';
+    signupData.password = '';
+    signupData.firstName = '';
+    signupData.lastName = '';
+    signupData.mobile = '';
+
+    showSection('homeSection');
+  });
+
+  // small UX: show/hide password toggle on home sign-in form
+  document.getElementById('togglePassword').addEventListener('click', ()=>{
+    const pass = document.getElementById('password');
+    if (pass.type === 'password') { pass.type = 'text'; document.getElementById('togglePassword').textContent = 'Hide'; }
+    else { pass.type = 'password'; document.getElementById('togglePassword').textContent = 'Show'; }
+  });
+
+  // demo sign-in button (on home)
+  document.getElementById('signinBtn').addEventListener('click', ()=>{
+    const em = document.getElementById('email').value.trim();
+    const pw = document.getElementById('password').value;
+    if (!em || !pw) { alert('Please enter email and password.'); return; }
+    alert('Demo: signed in (no backend).');
+  });
+
+  // demo google sign on home
+  document.getElementById('googleSign').addEventListener('click', ()=>{
+    alert('Demo: Google sign-in (no backend).');
+  });
+
+  // scroll button cycles sections (same as before)
+  const sections = ['topics','jobs','games','opentowork','twoimages','join'];
+  let idx = 0;
+  document.getElementById('scrollBtn').addEventListener('click', ()=>{
+    idx = (idx + 1) % sections.length;
+    const el = document.getElementById(sections[idx]);
+    if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  // On initial load show home
+  showSection('homeSection');
+</script>
+
+</body>
+</html>
